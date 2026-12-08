@@ -17,9 +17,17 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
 :root{
-  --b:#F0B90B; --on:#1E2329; --soft:rgba(240,185,11,.14); --acc:#8B6914;
-  --ink:#1E2329; --muted:#474D57; --faint:#848E9C;
-  --line:#E5E8ED; --bg:#FAFAFA; --brand:#EB6A1D;
+  --brand:#F47B0A;
+  --brand-2:#E51A2E;
+  --b:#F0B90B;
+  --on:#1E2329;
+  --soft:rgba(240,185,11,.14);
+  --acc:#8B6914;
+  --ink:#1E2329;
+  --muted:#474D57;
+  --faint:#8A929F;
+  --line:#E5E8ED;
+  --bg:#FAFAFA;
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -32,122 +40,171 @@ body{
   background:var(--bg);
   -webkit-tap-highlight-color:transparent;
   overflow-x:hidden;
+  min-height:100vh;
   padding-bottom:env(safe-area-inset-bottom,0px);
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 480px at 8% -8%,var(--soft),transparent 62%);
 }
 .fd{font-family:'Bricolage Grotesque',system-ui,sans-serif}
 [hidden]{display:none!important}
 :where(button,summary):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 
-/* ---------- fundo ---------- */
-.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(900px 480px at 8% -8%,var(--soft),transparent 62%),
-    radial-gradient(720px 420px at 100% 0%,rgba(235,106,29,.09),transparent 62%);
-  transition:background .3s}
-
 /* ---------- header ---------- */
-.hdr{position:sticky;top:0;z-index:40;
+.hdr{
+  position:sticky;top:0;z-index:40;
   padding-top:env(safe-area-inset-top,0px);
-  background:rgba(250,250,250,.82);
-  -webkit-backdrop-filter:saturate(180%) blur(14px);
-  backdrop-filter:saturate(180%) blur(14px);
-  border-bottom:1px solid rgba(16,24,40,.06)}
+  background:#FAFAFA;
+  border-bottom:1px solid rgba(16,24,40,.06);
+}
 .hdr-in{display:flex;align-items:center;gap:.75rem;max-width:64rem;margin:0 auto;padding:.7rem 1rem}
 @media(min-width:640px){.hdr-in{padding:.8rem 1.5rem}}
-.logo{width:2.6rem;height:2.6rem;flex:none;border-radius:.85rem;display:grid;place-items:center;
+.logo{
+  width:2.6rem;height:2.6rem;flex:none;border-radius:.85rem;display:grid;place-items:center;
   color:#fff;font-weight:800;font-size:1.3rem;line-height:1;
-  background:linear-gradient(135deg,#F0B90B 0%,#EE8A0C 52%,#E51A2E 100%);
-  box-shadow:0 10px 20px -12px rgba(235,106,29,.95)}
-.brand-name{margin:0;font-size:1.05rem;font-weight:800;line-height:1}
+  background:linear-gradient(135deg,#F0B90B 0%,#F47B0A 52%,#E51A2E 100%);
+  box-shadow:0 10px 20px -12px rgba(244,123,10,.85);
+  position:relative;overflow:hidden;
+}
+.logo::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  transform:translateX(-100%);
+  animation:shine 4.5s ease-in-out infinite;
+}
+@keyframes shine{0%,70%,100%{transform:translateX(-100%)}85%{transform:translateX(100%)}}
+.brand-name{margin:0;font-size:1.05rem;font-weight:800;line-height:1;color:var(--ink)}
 .tagline{margin:.15rem 0 0;font-size:.72rem;color:#8A929F}
-.btn-install{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;
+.btn-install{
+  display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;
   background:#1E2329;color:#fff;padding:.5rem .85rem;font-size:.8rem;font-weight:700;
-  font-family:inherit;transition:transform .12s,background .15s}
+  font-family:inherit;transition:transform .12s,background .15s;
+  border:0;cursor:pointer;
+}
 .btn-install:hover{background:#2B3139}
 .btn-install:active{transform:scale(.96)}
 .btn-install svg{width:15px;height:15px}
 
 /* ---------- hero ---------- */
-.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:0}
+.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:0;transition:color .3s}
 .h1{font-size:clamp(1.55rem,5.2vw,2.3rem);line-height:1.12;letter-spacing:-.02em;font-weight:800;margin:.5rem 0 0}
 .desc{margin:.7rem 0 0;color:#5A6270;max-width:34rem;line-height:1.55;font-size:.97rem}
 
 /* ---------- segmento ---------- */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;background:#EDEFF3;
-  border-radius:999px;padding:.3rem;box-shadow:inset 0 1px 2px rgba(16,24,40,.06)}
-.seg button{border-radius:999px;padding:.62rem 1rem;font-weight:800;font-size:.93rem;
-  color:#5A6270;font-family:inherit;transition:background .18s,color .18s,box-shadow .18s}
-.seg button[aria-pressed="true"]{background:var(--b);color:var(--on);
-  box-shadow:0 8px 18px -12px rgba(16,24,40,.9)}
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:.25rem;background:#EDEFF3;
+  border-radius:999px;padding:.3rem;box-shadow:inset 0 1px 2px rgba(16,24,40,.06);
+}
+.seg button{
+  border-radius:999px;padding:.62rem 1rem;font-weight:800;font-size:.93rem;
+  color:#5A6270;font-family:inherit;border:0;background:transparent;cursor:pointer;
+  transition:background .25s,color .25s,box-shadow .25s,transform .12s;
+}
+.seg button:active{transform:scale(.98)}
+.seg button[aria-pressed="true"]{
+  background:var(--b);color:var(--on);
+  box-shadow:0 8px 18px -12px rgba(16,24,40,.9);
+}
 
 /* ---------- cartões ---------- */
-.card{background:#fff;border-radius:1.35rem;border:1px solid rgba(16,24,40,.07);
-  box-shadow:0 1px 2px rgba(16,24,40,.04),0 24px 48px -32px rgba(16,24,40,.45)}
+.card{
+  background:#fff;border-radius:1.35rem;border:1px solid rgba(16,24,40,.07);
+  box-shadow:0 1px 2px rgba(16,24,40,.04),0 20px 40px -32px rgba(16,24,40,.4);
+}
 
 /* ---------- campos ---------- */
 .lbl{display:block;margin-bottom:.45rem;font-size:.87rem;font-weight:600;color:var(--ink)}
-.field{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);
-  border-radius:.9rem;transition:border-color .15s,box-shadow .15s}
+.field{
+  display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);
+  border-radius:.9rem;transition:border-color .18s,box-shadow .18s;
+}
 .field:focus-within{border-color:var(--b);box-shadow:0 0 0 3px var(--soft)}
-.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;
-  padding:.72rem .95rem;font-size:1.1rem;font-weight:600;color:inherit;font-family:inherit}
+.field input{
+  flex:1;min-width:0;background:transparent;border:0;outline:0;
+  padding:.72rem .95rem;font-size:1.1rem;font-weight:600;color:inherit;font-family:inherit;
+}
 .suf{padding-right:1rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--faint);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
-.chip{border-radius:999px;border:1.5px solid var(--line);background:#fff;
+.chip{
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;
   padding:.32rem .8rem;font-size:.82rem;font-weight:700;color:var(--muted);
-  font-family:inherit;transition:border-color .15s,background .15s,color .15s}
+  font-family:inherit;cursor:pointer;
+  transition:border-color .15s,background .25s,color .25s,transform .12s;
+}
 .chip:hover{border-color:#CBD1DA}
+.chip:active{transform:scale(.94)}
 .chip[aria-pressed="true"]{background:var(--b);border-color:var(--b);color:var(--on)}
 
 /* ---------- taxas ---------- */
-.fees-sum{display:flex;align-items:center;justify-content:space-between;gap:.75rem;
-  list-style:none;cursor:pointer}
+.fees-sum{display:flex;align-items:center;justify-content:space-between;gap:.75rem;list-style:none;cursor:pointer}
 .fees-sum::-webkit-details-marker{display:none}
 .fees-t{display:block;font-weight:700;font-size:.95rem}
-.fees-h{display:block;font-size:.75rem;color:var(--faint)}
-.chev{width:1.15rem;height:1.15rem;flex:none;color:#9AA1AC;transition:transform .2s}
+.fees-h{display:block;font-size:.75rem;color:var(--faint);margin-top:.1rem}
+.chev{width:1.15rem;height:1.15rem;flex:none;color:#9AA1AC;transition:transform .25s}
 details[open] .chev{transform:rotate(180deg)}
 .fees-body{margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .fee{display:block;font-size:.75rem;font-weight:700;color:#5A6270;line-height:1.3}
-.mini{display:block;width:100%;margin-top:.3rem;background:#F8F9FB;border:1.5px solid var(--line);
+.mini{
+  display:block;width:100%;margin-top:.3rem;background:#F8F9FB;border:1.5px solid var(--line);
   border-radius:.6rem;padding:.5rem .65rem;font-size:16px;font-weight:600;outline:0;
-  color:var(--ink);font-family:inherit;transition:border-color .15s,background .15s,box-shadow .15s}
+  color:var(--ink);font-family:inherit;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
 .mini:focus{border-color:var(--b);background:#fff;box-shadow:0 0 0 3px var(--soft)}
-.btn-reset{width:100%;margin-top:1rem;border-radius:.8rem;border:1px solid #DDE1E7;background:#fff;
+.btn-reset{
+  width:100%;margin-top:1rem;border-radius:.8rem;border:1px solid #DDE1E7;background:#fff;
   padding:.68rem .9rem;font-size:.85rem;font-weight:700;color:var(--muted);
-  font-family:inherit;transition:background .15s,transform .12s}
+  font-family:inherit;cursor:pointer;
+  transition:background .15s,transform .12s;
+}
 .btn-reset:hover{background:#F7F8FA}
 .btn-reset:active{transform:scale(.99)}
 
 /* ---------- ticket ---------- */
-.ticket{position:relative;padding:1.4rem 1.15rem 2.3rem;border-radius:1.4rem 1.4rem 0 0}
+.ticket{
+  position:relative;padding:1.4rem 1.15rem 2.3rem;border-radius:1.4rem 1.4rem 0 0;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FFFDF7 100%);
+}
 @media(min-width:640px){.ticket{padding:1.75rem 2rem 2.5rem}}
-.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;
+.ticket::after{
+  content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;
   background:
     linear-gradient(-45deg,transparent 6px,#fff 0) 0 0/14px 10px repeat-x,
-    linear-gradient(45deg,transparent 6px,#fff 0) 0 0/14px 10px repeat-x}
+    linear-gradient(45deg,transparent 6px,#fff 0) 0 0/14px 10px repeat-x;
+}
 .total-lbl{margin:0;font-size:.85rem;font-weight:500;color:#6B7280}
-.total{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.025em;
-  line-height:1;font-size:clamp(1.9rem,7.2vw,2.9rem);margin:.35rem 0 0;word-break:break-word}
-.btn-ghost{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;
+.total{
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.025em;
+  line-height:1;font-size:clamp(1.9rem,7.2vw,2.9rem);margin:.35rem 0 0;word-break:break-word;
+}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;
   border:1px solid #DDE1E7;background:#fff;padding:.45rem .8rem;font-size:.78rem;
-  font-weight:700;color:var(--muted);font-family:inherit;transition:background .15s,transform .12s}
-.btn-ghost:hover{background:#F7F8FA}
+  font-weight:700;color:var(--muted);font-family:inherit;cursor:pointer;
+  transition:background .15s,transform .12s,border-color .15s;
+}
+.btn-ghost:hover{background:#F7F8FA;border-color:#C9CFD8}
 .btn-ghost:active{transform:scale(.96)}
 .btn-ghost svg{width:14px;height:14px}
 
 /* ---------- linhas ---------- */
 .rows{margin-top:1.6rem}
-.tg{display:flex;align-items:center;gap:.5rem;margin:1.15rem 0 .35rem;
+.tg{display:flex;align-items:center;gap:.55rem;margin:1.15rem 0 .35rem;
   font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:.97rem}
 .tg:first-child{margin-top:0}
-.tg i{width:.45rem;height:.45rem;border-radius:99px;background:var(--b);flex:none}
+.step{
+  display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:99px;
+  background:var(--b);color:var(--on);font-size:.72rem;font-weight:800;flex:none;
+  font-family:'Bricolage Grotesque',sans-serif;
+  transition:background .3s,color .3s;
+}
 .tr{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
   padding:.28rem 0;font-size:.94rem}
 .tr .k{color:var(--muted)}
 .tr .v{text-align:right;font-weight:500;white-space:nowrap}
 .tr.s{margin-top:.45rem;padding:.55rem .75rem;border-radius:.75rem;
-  background:var(--soft);font-weight:700}
+  background:var(--soft);font-weight:700;transition:background .3s}
 .tr.s .k{color:var(--ink);font-weight:700}
 .sub{display:block;font-size:.72rem;font-weight:400;color:var(--faint)}
 
@@ -169,7 +226,7 @@ details[open] .chev{transform:rotate(180deg)}
 .p-n{background:rgba(30,35,41,.06);color:#474D57}
 .bar{height:.5rem;overflow:hidden;border-radius:999px;background:#E5E8ED}
 .bar>i{display:block;height:100%;border-radius:999px;width:0;
-  transition:width .5s cubic-bezier(.22,1,.36,1)}
+  transition:width .5s cubic-bezier(.22,1,.36,1),background .3s}
 
 /* ---------- rodapé / toast ---------- */
 .foot{padding:0 1rem 1.5rem;text-align:center;font-size:.7rem;color:#98A0AB}
@@ -179,11 +236,15 @@ details[open] .chev{transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference){
   .pop{animation:pop .3s ease-out}
   @keyframes pop{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .fade-up{animation:fadeUp .55s ease-out backwards}
+  .fade-up-1{animation-delay:.05s}
+  .fade-up-2{animation-delay:.12s}
+  .fade-up-3{animation-delay:.2s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 }
 </style>
 </head>
 <body>
-<div class="glow" aria-hidden="true"></div>
 
 <header class="hdr">
   <div class="hdr-in">
@@ -200,22 +261,21 @@ details[open] .chev{transform:rotate(180deg)}
 </header>
 
 <main class="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
-  <div class="max-w-sm">
+  <div class="max-w-sm fade-up">
     <div class="seg" role="group" aria-label="Escolher plataforma">
       <button id="tabBinance" type="button" data-m="binance" aria-pressed="true">Binance</button>
       <button id="tabRedot" type="button" data-m="redot" aria-pressed="false">RedotPay</button>
     </div>
   </div>
 
-  <div class="mt-6 max-w-2xl">
+  <div class="mt-6 max-w-2xl fade-up fade-up-1">
     <p class="eyebrow">Calculadora de custos</p>
     <h1 id="h1" class="h1"></h1>
     <p id="desc" class="desc"></p>
   </div>
 
   <div class="mt-7 grid items-start gap-6 lg:grid-cols-5 lg:gap-8">
-    <!-- coluna de dados -->
-    <section class="space-y-4 lg:col-span-2" aria-label="Dados">
+    <section class="space-y-4 lg:col-span-2 fade-up fade-up-2" aria-label="Dados">
       <div class="card p-5 sm:p-6">
         <div class="space-y-5">
           <div>
@@ -283,8 +343,7 @@ details[open] .chev{transform:rotate(180deg)}
       </div>
     </section>
 
-    <!-- coluna de resultado -->
-    <section class="lg:col-span-3" aria-label="Resultado">
+    <section class="lg:col-span-3 fade-up fade-up-3" aria-label="Resultado">
       <div class="card ticket">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
@@ -330,7 +389,7 @@ const nfIn=new Intl.NumberFormat('pt-PT',{maximumFractionDigits:6});
 const kz=v=>nf.format(v)+' kz';
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
 
-/* Leitura tolerante: "1.234,56", "1234.56", "1.234" (milhar) e "15," */
+/* ---------- Leitura tolerante de números ---------- */
 function parse(raw){
   let s=String(raw).replace(/[\s\u00A0\u202F]/g,'');
   if(!s)return NaN;
@@ -341,6 +400,7 @@ function parse(raw){
 }
 const num=id=>parse($(id).value);
 
+/* ---------- Configuração dos modos ---------- */
 const M={
   binance:{b:'#F0B90B',on:'#1E2329',soft:'rgba(240,185,11,.14)',acc:'#8B6914',unit:'USD',
     tag:'Kamba → Binance',
@@ -363,7 +423,7 @@ const defaults={bBin:'3,6',rFix:'1,52',rBin:'1,2',rFix2:'0,02',rBin2:'4,4',rUsdt
 let mode='binance',last=null;
 try{if(localStorage.getItem('kambio-mode')==='redot')mode='redot'}catch(e){}
 
-/* ---- parte comum: pagamento com cartão + carregamento BAI ---- */
+/* ---------- Cálculos (mantidos iguais) ---------- */
 function bank(gross,rate,p){
   const purchase=r2(gross*rate),comm=r2(purchase*p.comm),fx=r2(purchase*p.fx),ivaPay=r2((comm+fx)*p.iva);
   const card=r2(purchase+comm+fx+ivaPay),loadFee=r2(card*p.load),ivaLoad=r2(loadFee*p.iva);
@@ -384,9 +444,10 @@ function calcRedot(usd,rate,p){
   return Object.assign({gross,binFee:fee(gross),received:recv(gross),minApplied:feeA(gross)>=feeB(gross)},bank(gross,rate,p));
 }
 
-/* ---- construção das linhas ---- */
+/* ---------- Construção das linhas ---------- */
 const row=(l,v,o={})=>`<div class="tr${o.s?' s':''}"><span class="k">${l}${o.sub?`<span class="sub">${o.sub}</span>`:''}</span><span class="v">${v}</span></div>`;
-const grp=t=>`<div class="tg"><i></i>${t}</div>`;
+const grp=(n,t)=>`<div class="tg"><span class="step">${n}</span>${t}</div>`;
+
 function setStatus(t,tone){
   const el=$('status');
   if(!t){el.hidden=true;return}
@@ -394,6 +455,7 @@ function setStatus(t,tone){
   el.className='pill '+(tone==='ok'?'p-ok':tone==='bad'?'p-bad':'p-n');
 }
 
+/* ---------- Render ---------- */
 function render(){
   const m=M[mode],u=m.unit,usd=num('usd'),rate=num('rate'),saldo=num('saldo');
   const p={load:num('fLoad')/100,comm:num('fComm')/100,fx:num('fFx')/100,iva:num('fIva')/100};
@@ -453,7 +515,7 @@ function render(){
 
   let top;
   if(mode==='binance'){
-    top=grp('1. Binance')
+    top=grp(1,'Binance')
       +row('Valor a pagar',nf.format(c.gross)+' USD')
       +row('Taxa Binance ('+nf.format(p.bin*100)+'%)','− '+nf.format(c.binFee)+' USD')
       +row('Recebes na Binance',nf.format(c.received)+' USD',{s:1});
@@ -461,7 +523,7 @@ function render(){
     const lab=c.minApplied
       ?nf.format(p.fix)+' USD + '+nf.format(p.bin*100)+'%'
       :nf.format(p.fix2)+' USD + '+nf.format(p.bin2*100)+'%';
-    top=grp('1. RedotPay')
+    top=grp(1,'RedotPay')
       +row('Valor a pagar',nf.format(c.gross)+' USD')
       +row('Taxa RedotPay ('+lab+')','− '+nf.format(c.binFee)+' USD')
       +row('Conversão USD → USDT','× '+nfIn.format(p.usdt))
@@ -469,13 +531,13 @@ function render(){
   }
 
   $('rows').innerHTML=top
-    +grp('2. Pagamento com o cartão')
+    +grp(2,'Pagamento com o cartão')
     +row('Compra convertida',kz(c.purchase),{sub:nf.format(c.gross)+' USD × '+nf.format(rate)})
     +row('Comissão do banco ('+nf.format(p.comm*100)+'%)',kz(c.comm))
     +row('Comissão cambial ('+nf.format(p.fx*100)+'%)',kz(c.fx))
     +row('IVA ('+nf.format(p.iva*100)+'%) sobre comissões',kz(c.ivaPay))
     +row('Saldo necessário no cartão',kz(c.card),{s:1})
-    +grp('3. Carregamento do cartão')
+    +grp(3,'Carregamento do cartão')
     +row('Comissão de carregamento ('+nf.format(p.load*100)+'%)',kz(c.loadFee))
     +row('IVA ('+nf.format(p.iva*100)+'%) sobre a comissão',kz(c.ivaLoad))
     +row('Total a sair da conta corrente',kz(c.total),{s:1});
@@ -509,7 +571,7 @@ function setMode(k){
   render();
 }
 
-/* ---- toast ---- */
+/* ---------- Toast ---------- */
 let tt;
 function toast(s){
   const e=$('toast');
@@ -519,7 +581,7 @@ function toast(s){
   tt=setTimeout(()=>e.classList.add('opacity-0','translate-y-2'),2600);
 }
 
-/* ---- eventos ---- */
+/* ---------- Eventos ---------- */
 ['usd','saldo','rate',...Object.keys(defaults)].forEach(id=>{
   const el=$(id);
   if(!el)return;
@@ -555,7 +617,7 @@ $('copyBtn').addEventListener('click',async()=>{
   catch(e){toast('Não foi possível copiar.')}
 });
 
-/* ---- instalação PWA ---- */
+/* ---------- Instalação PWA ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let dp=null;
@@ -576,65 +638,54 @@ $('installBtn').addEventListener('click',async()=>{
     :'No menu do navegador, escolhe “Instalar aplicação”.');
 });
 
-/* ---- ícone + manifest gerados em runtime ---- */
+/* ---------- Manifest + ícone estáveis (data URI) ---------- */
+/* Corrige a tela preta: o manifest em blob: URL deixava de existir
+   ao reabrir a app. Aqui usamos data URI com conteúdo determinístico. */
 try{
-  function makeIcon(size,maskable){
-    const c=document.createElement('canvas');
-    c.width=c.height=size;
-    const x=c.getContext('2d');
-    const g=x.createLinearGradient(0,0,size,size);
-    g.addColorStop(0,'#F0B90B');
-    g.addColorStop(.52,'#EE8A0C');
-    g.addColorStop(1,'#E51A2E');
-    x.fillStyle=g;
-    x.fillRect(0,0,size,size);
-    x.fillStyle='#FFFFFF';
-    x.font='800 '+Math.round(size*(maskable?0.40:0.52))+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-    x.textAlign='center';
-    x.textBaseline='middle';
-    x.fillText('K',size/2,size*0.53);
-    return c.toDataURL('image/png');
-  }
+  const SVG_ANY='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B90B"/><stop offset=".5" stop-color="#F47B0A"/><stop offset="1" stop-color="#E51A2E"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="332" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="288" fill="#FFFFFF">K</text></svg>';
+  const SVG_MASK='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B90B"/><stop offset=".5" stop-color="#F47B0A"/><stop offset="1" stop-color="#E51A2E"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/><text x="256" y="320" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="230" fill="#FFFFFF">K</text></svg>';
 
-  const i192=makeIcon(192,false);
-  const i512=makeIcon(512,false);
-  const iMask=makeIcon(512,true);
+  const toData=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+  const iconAny=toData(SVG_ANY);
+  const iconMask=toData(SVG_MASK);
 
   const base=location.href.split(/[?#]/)[0];
-  const scope=base.replace(/[^/]*$/,'');
+  const dir=base.replace(/[^/]*$/,'');
 
   const mf={
-    id:'/kambio/',
     name:'Kambio — Binance e RedotPay',
     short_name:'Kambio',
     description:'Calculadora de custos em kwanzas para comprar dólares na Binance ou USDT na RedotPay com o cartão Kamba do BAI.',
     lang:'pt-AO',
     dir:'ltr',
     start_url:base,
-    scope:scope,
+    scope:dir,
     display:'standalone',
     orientation:'portrait',
     background_color:'#FAFAFA',
     theme_color:'#1E2329',
     categories:['finance','utilities'],
     icons:[
-      {src:i192,sizes:'192x192',type:'image/png',purpose:'any'},
-      {src:i512,sizes:'512x512',type:'image/png',purpose:'any'},
-      {src:iMask,sizes:'512x512',type:'image/png',purpose:'maskable'}
+      {src:iconAny,sizes:'192x192',type:'image/svg+xml',purpose:'any'},
+      {src:iconAny,sizes:'512x512',type:'image/svg+xml',purpose:'any'},
+      {src:iconMask,sizes:'512x512',type:'image/svg+xml',purpose:'maskable'}
     ]
   };
 
-  const manifestURL=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+  const json=JSON.stringify(mf);
+  const b64=btoa(unescape(encodeURIComponent(json)));
+  const manifestURL='data:application/manifest+json;base64,'+b64;
+
   const l=document.createElement('link');
   l.rel='manifest';l.href=manifestURL;
   document.head.appendChild(l);
 
   const apple=document.createElement('link');
-  apple.rel='apple-touch-icon';apple.sizes='180x180';apple.href=i192;
+  apple.rel='apple-touch-icon';apple.href=iconAny;
   document.head.appendChild(apple);
 
   const fav=document.createElement('link');
-  fav.rel='icon';fav.type='image/png';fav.sizes='192x192';fav.href=i192;
+  fav.rel='icon';fav.type='image/svg+xml';fav.href=iconAny;
   document.head.appendChild(fav);
 }catch(e){}
 
@@ -642,4 +693,4 @@ setMode(mode);
 })();
 </script>
 </body>
-</html>
+              </html>
