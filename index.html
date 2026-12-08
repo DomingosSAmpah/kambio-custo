@@ -178,6 +178,7 @@ details[open] .chev{transform:rotate(180deg)}
   font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.025em;
   line-height:1;font-size:clamp(1.9rem,7.2vw,2.9rem);margin:.35rem 0 0;word-break:break-word;
 }
+.profit-box{margin-top:.9rem;padding-top:.9rem;border-top:1px dashed #D7DBE2}
 .btn-ghost{
   display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;
   border:1px solid #DDE1E7;background:#fff;padding:.45rem .8rem;font-size:.78rem;
@@ -341,6 +342,29 @@ details[open] .chev{transform:rotate(180deg)}
           <button id="reset" type="button" class="btn-reset">Repor taxas originais</button>
         </details>
       </div>
+
+      <div class="card p-5 sm:p-6">
+        <details open>
+          <summary class="fees-sum">
+            <span>
+              <span class="fd fees-t">Venda dos USDT</span>
+              <span class="fees-h">Câmbio a que vais vender, taxas e lucro</span>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+
+          <div class="fees-body">
+            <div class="col-span-2">
+              <label class="fee" style="font-size:.85rem;color:var(--ink);font-weight:700">Câmbio de venda do USDT (KZ / USDT)<input id="sellRate" class="mini" type="text" inputmode="decimal" value="1247"></label>
+            </div>
+            <label class="fee">Taxa na venda %<input id="sellFee" class="mini" type="text" inputmode="decimal" value="0"></label>
+            <label class="fee">Pagamento ao dono do cartão (kz)<input id="cardOwner" class="mini" type="text" inputmode="decimal" value="0"></label>
+            <div data-mode="binance" class="col-span-2">
+              <label class="fee">1 USD = ? USDT (opcional)<input id="binUsdUsdt" class="mini" type="text" inputmode="decimal" value="1"></label>
+            </div>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section class="lg:col-span-3 fade-up fade-up-3" aria-label="Resultado">
@@ -455,6 +479,21 @@ function setStatus(t,tone){
   el.className='pill '+(tone==='ok'?'p-ok':tone==='bad'?'p-bad':'p-n');
 }
 
+/* ---------- Persistência do câmbio de venda ---------- */
+function readSellStore(){
+  try{return JSON.parse(localStorage.getItem('kambio-sell')||'{}')||{}}catch(e){return{}}
+}
+function writeSellRate(k,v){
+  try{
+    const s=readSellStore();s[k]=v;
+    localStorage.setItem('kambio-sell',JSON.stringify(s));
+  }catch(e){}
+}
+function loadSellRate(k){
+  const s=readSellStore(),v=Number(s[k]);
+  $('sellRate').value=nfIn.format(Number.isFinite(v)&&v>0?v:1247);
+}
+
 /* ---------- Render ---------- */
 function render(){
   const m=M[mode],u=m.unit,usd=num('usd'),rate=num('rate'),saldo=num('saldo');
@@ -499,7 +538,63 @@ function render(){
   t.textContent=kz(c.total);
   t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
 
-  if(Number.isFinite(saldo)){
+  /* ---------- Passo 4: Venda dos USDT ---------- */
+  const sellRate=num('sellRate');
+  const sellFeeP=num('sellFee')/100;
+  const cardOwnerPay=num('cardOwner');
+  const binUsdUsdtVal=mode==='binance'?num('binUsdUsdt'):1;
+
+  let usdtToSell;
+  if(mode==='binance'){
+    usdtToSell=(Number.isFinite(binUsdUsdtVal)&&binUsdUsdtVal>0)?c.received*binUsdUsdtVal:NaN;
+  }else{
+    usdtToSell=c.received;
+  }
+
+  const validSell=Number.isFinite(sellRate)&&sellRate>0;
+  const validSellFee=Number.isFinite(sellFeeP)&&sellFeeP>=0&&sellFeeP<1;
+  const validCardOwner=Number.isFinite(cardOwnerPay)&&cardOwnerPay>=0;
+  const validUsdt=Number.isFinite(usdtToSell)&&usdtToSell>0;
+
+  let saleHtml='',saleInfo=null,belowBreakEven=false;
+
+  if(!validSell){
+    saleHtml=grp(4,'Venda dos USDT')+row('Aviso','Indica o câmbio de venda.');
+  }else if(!validUsdt){
+    saleHtml=grp(4,'Venda dos USDT')+row('Aviso','Confirma o câmbio USD → USDT (tem de ser maior que 0).');
+  }else if(!validSellFee||!validCardOwner){
+    saleHtml=grp(4,'Venda dos USDT')+row('Aviso','Confirma a taxa na venda e o pagamento ao dono do cartão.');
+  }else{
+    const receita=usdtToSell*sellRate*(1-sellFeeP);
+    const lucro=receita-c.total-cardOwnerPay;
+    const lucroPct=c.total>0?lucro/c.total*100:0;
+    const lucroUsdt=usdtToSell>0?lucro/usdtToSell:0;
+    const breakEven=usdtToSell>0?c.total/usdtToSell:0;
+    const profitLabel=lucro>=0?'Lucro':'Prejuízo';
+    const profitColor=lucro>=0?'#0ECB81':'#E51A2E';
+
+    if(sellRate<breakEven)belowBreakEven=true;
+
+    saleInfo={usdt:usdtToSell,rate:sellRate,receita,lucro,lucroPct,lucroUsdt,breakEven,fee:sellFeeP,cardOwner:cardOwnerPay};
+
+    saleHtml=grp(4,'Venda dos USDT')
+      +row('USDT a vender',nfIn.format(usdtToSell)+' USDT')
+      +row('Câmbio de venda',nf.format(sellRate)+' kz/USDT')
+      +row('Receita da venda',kz(receita))
+      +row('Custo total',kz(c.total))
+      +row('Lucro (kz)',kz(lucro))
+      +row('Lucro (%)',nf.format(lucroPct)+'%')
+      +row('Lucro por USDT',kz(lucroUsdt))
+      +row('Câmbio de equilíbrio',nf.format(breakEven)+' kz/USDT',{s:1})
+      +`<div class="profit-box"><p class="total-lbl">${profitLabel}</p><p class="total" style="color:${profitColor}">${kz(lucro)}</p></div>`;
+
+    last.sell=saleInfo;
+  }
+
+  /* ---------- Estado da pill ---------- */
+  if(belowBreakEven){
+    setStatus('Estás a vender abaixo do custo.','bad');
+  }else if(Number.isFinite(saldo)){
     const d=saldo-c.total;
     setStatus(d>=0?`O teu saldo chega. Sobram ${kz(d)}.`:`O teu saldo não chega. Faltam ${kz(-d)}.`,d>=0?'ok':'bad');
     const bar=$('bar');
@@ -513,6 +608,7 @@ function render(){
     $('max').textContent='';
   }
 
+  /* ---------- Linhas dos passos 1–3 ---------- */
   let top;
   if(mode==='binance'){
     top=grp(1,'Binance')
@@ -540,7 +636,8 @@ function render(){
     +grp(3,'Carregamento do cartão')
     +row('Comissão de carregamento ('+nf.format(p.load*100)+'%)',kz(c.loadFee))
     +row('IVA ('+nf.format(p.iva*100)+'%) sobre a comissão',kz(c.ivaLoad))
-    +row('Total a sair da conta corrente',kz(c.total),{s:1});
+    +row('Total a sair da conta corrente',kz(c.total),{s:1})
+    +saleHtml;
 
   $('extra').textContent=kz(extra)+' ('+nf.format(extra/base*100)+'%)';
   $('eff').textContent=kz(per)+' / '+u;
@@ -567,6 +664,8 @@ function setMode(k){
   $('note').textContent=m.note;
   document.title='Kambio — Calculadora Kamba → '+m.plat;
 
+  loadSellRate(k);
+
   try{localStorage.setItem('kambio-mode',k)}catch(e){}
   render();
 }
@@ -582,7 +681,7 @@ function toast(s){
 }
 
 /* ---------- Eventos ---------- */
-['usd','saldo','rate',...Object.keys(defaults)].forEach(id=>{
+['usd','saldo','rate','sellRate','sellFee','cardOwner','binUsdUsdt',...Object.keys(defaults)].forEach(id=>{
   const el=$(id);
   if(!el)return;
   el.addEventListener('input',render);
@@ -592,6 +691,13 @@ function toast(s){
     render();
   });
 });
+
+/* Guardar câmbio de venda por modo */
+$('sellRate').addEventListener('input',()=>{
+  const v=parse($('sellRate').value);
+  if(Number.isFinite(v)&&v>0)writeSellRate(mode,v);
+});
+
 document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
   $('usd').value=b.dataset.usd;
   render();
@@ -605,14 +711,22 @@ $('reset').addEventListener('click',()=>{
 $('copyBtn').addEventListener('click',async()=>{
   if(!last){toast('Ainda não há resultados para copiar.');return}
   const m=M[mode];
-  const txt=[
+  const lines=[
     'Kambio — '+m.plat,
     'Receber: '+nf.format(last.c.received)+' '+m.unit,
     'Câmbio: '+nf.format(last.rate)+' kz/USD',
     'Total a sair da conta: '+kz(last.c.total),
     'Custo extra: '+kz(last.extra),
     'Cada '+m.unit+' custa: '+kz(last.per)
-  ].join('\n');
+  ];
+  if(last.sell){
+    lines.push('');
+    lines.push('Venda: '+nfIn.format(last.sell.usdt)+' USDT × '+nf.format(last.sell.rate)+' kz/USDT');
+    lines.push('Receita: '+kz(last.sell.receita));
+    lines.push((last.sell.lucro>=0?'Lucro':'Prejuízo')+': '+kz(Math.abs(last.sell.lucro))+' ('+nf.format(last.sell.lucroPct)+'%)');
+    lines.push('Equilíbrio: '+nf.format(last.sell.breakEven)+' kz/USDT');
+  }
+  const txt=lines.join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Resumo copiado ✓')}
   catch(e){toast('Não foi possível copiar.')}
 });
@@ -639,8 +753,6 @@ $('installBtn').addEventListener('click',async()=>{
 });
 
 /* ---------- Manifest + ícone estáveis (data URI) ---------- */
-/* Corrige a tela preta: o manifest em blob: URL deixava de existir
-   ao reabrir a app. Aqui usamos data URI com conteúdo determinístico. */
 try{
   const SVG_ANY='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B90B"/><stop offset=".5" stop-color="#F47B0A"/><stop offset="1" stop-color="#E51A2E"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="332" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="288" fill="#FFFFFF">K</text></svg>';
   const SVG_MASK='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0B90B"/><stop offset=".5" stop-color="#F47B0A"/><stop offset="1" stop-color="#E51A2E"/></linearGradient></defs><rect width="512" height="512" fill="url(#g)"/><text x="256" y="320" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="230" fill="#FFFFFF">K</text></svg>';
@@ -693,4 +805,4 @@ setMode(mode);
 })();
 </script>
 </body>
-              </html>
+</html>
