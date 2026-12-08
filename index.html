@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kambio — Calculadora Kamba → Binance / RedotPay</title>
+<meta name="description" content="Calculadora de custos em kwanzas para comprar dólares na Binance ou USDT na RedotPay com o cartão Kamba do BAI.">
+<meta name="theme-color" content="#FAFAFA">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kambio">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{
+  --b:#F0B90B; --on:#1E2329; --soft:rgba(240,185,11,.14); --acc:#8B6914;
+  --ink:#1E2329; --muted:#474D57; --faint:#848E9C;
+  --line:#E5E8ED; --bg:#FAFAFA; --brand:#EB6A1D;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-tap-highlight-color:transparent;
+  overflow-x:hidden;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.fd{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+[hidden]{display:none!important}
+:where(button,summary):focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* ---------- fundo ---------- */
+.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(900px 480px at 8% -8%,var(--soft),transparent 62%),
+    radial-gradient(720px 420px at 100% 0%,rgba(235,106,29,.09),transparent 62%);
+  transition:background .3s}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:40;
+  padding-top:env(safe-area-inset-top,0px);
+  background:rgba(250,250,250,.82);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid rgba(16,24,40,.06)}
+.hdr-in{display:flex;align-items:center;gap:.75rem;max-width:64rem;margin:0 auto;padding:.7rem 1rem}
+@media(min-width:640px){.hdr-in{padding:.8rem 1.5rem}}
+.logo{width:2.6rem;height:2.6rem;flex:none;border-radius:.85rem;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:1.3rem;line-height:1;
+  background:linear-gradient(135deg,#F0B90B 0%,#EE8A0C 52%,#E51A2E 100%);
+  box-shadow:0 10px 20px -12px rgba(235,106,29,.95)}
+.brand-name{margin:0;font-size:1.05rem;font-weight:800;line-height:1}
+.tagline{margin:.15rem 0 0;font-size:.72rem;color:#8A929F}
+.btn-install{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;
+  background:#1E2329;color:#fff;padding:.5rem .85rem;font-size:.8rem;font-weight:700;
+  font-family:inherit;transition:transform .12s,background .15s}
+.btn-install:hover{background:#2B3139}
+.btn-install:active{transform:scale(.96)}
+.btn-install svg{width:15px;height:15px}
+
+/* ---------- hero ---------- */
+.eyebrow{font-size:.7rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin:0}
+.h1{font-size:clamp(1.55rem,5.2vw,2.3rem);line-height:1.12;letter-spacing:-.02em;font-weight:800;margin:.5rem 0 0}
+.desc{margin:.7rem 0 0;color:#5A6270;max-width:34rem;line-height:1.55;font-size:.97rem}
+
+/* ---------- segmento ---------- */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;background:#EDEFF3;
+  border-radius:999px;padding:.3rem;box-shadow:inset 0 1px 2px rgba(16,24,40,.06)}
+.seg button{border-radius:999px;padding:.62rem 1rem;font-weight:800;font-size:.93rem;
+  color:#5A6270;font-family:inherit;transition:background .18s,color .18s,box-shadow .18s}
+.seg button[aria-pressed="true"]{background:var(--b);color:var(--on);
+  box-shadow:0 8px 18px -12px rgba(16,24,40,.9)}
+
+/* ---------- cartões ---------- */
+.card{background:#fff;border-radius:1.35rem;border:1px solid rgba(16,24,40,.07);
+  box-shadow:0 1px 2px rgba(16,24,40,.04),0 24px 48px -32px rgba(16,24,40,.45)}
+
+/* ---------- campos ---------- */
+.lbl{display:block;margin-bottom:.45rem;font-size:.87rem;font-weight:600;color:var(--ink)}
+.field{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);
+  border-radius:.9rem;transition:border-color .15s,box-shadow .15s}
+.field:focus-within{border-color:var(--b);box-shadow:0 0 0 3px var(--soft)}
+.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;
+  padding:.72rem .95rem;font-size:1.1rem;font-weight:600;color:inherit;font-family:inherit}
+.suf{padding-right:1rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--faint);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+.chip{border-radius:999px;border:1.5px solid var(--line);background:#fff;
+  padding:.32rem .8rem;font-size:.82rem;font-weight:700;color:var(--muted);
+  font-family:inherit;transition:border-color .15s,background .15s,color .15s}
+.chip:hover{border-color:#CBD1DA}
+.chip[aria-pressed="true"]{background:var(--b);border-color:var(--b);color:var(--on)}
+
+/* ---------- taxas ---------- */
+.fees-sum{display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  list-style:none;cursor:pointer}
+.fees-sum::-webkit-details-marker{display:none}
+.fees-t{display:block;font-weight:700;font-size:.95rem}
+.fees-h{display:block;font-size:.75rem;color:var(--faint)}
+.chev{width:1.15rem;height:1.15rem;flex:none;color:#9AA1AC;transition:transform .2s}
+details[open] .chev{transform:rotate(180deg)}
+.fees-body{margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.fee{display:block;font-size:.75rem;font-weight:700;color:#5A6270;line-height:1.3}
+.mini{display:block;width:100%;margin-top:.3rem;background:#F8F9FB;border:1.5px solid var(--line);
+  border-radius:.6rem;padding:.5rem .65rem;font-size:16px;font-weight:600;outline:0;
+  color:var(--ink);font-family:inherit;transition:border-color .15s,background .15s,box-shadow .15s}
+.mini:focus{border-color:var(--b);background:#fff;box-shadow:0 0 0 3px var(--soft)}
+.btn-reset{width:100%;margin-top:1rem;border-radius:.8rem;border:1px solid #DDE1E7;background:#fff;
+  padding:.68rem .9rem;font-size:.85rem;font-weight:700;color:var(--muted);
+  font-family:inherit;transition:background .15s,transform .12s}
+.btn-reset:hover{background:#F7F8FA}
+.btn-reset:active{transform:scale(.99)}
+
+/* ---------- ticket ---------- */
+.ticket{position:relative;padding:1.4rem 1.15rem 2.3rem;border-radius:1.4rem 1.4rem 0 0}
+@media(min-width:640px){.ticket{padding:1.75rem 2rem 2.5rem}}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;
+  background:
+    linear-gradient(-45deg,transparent 6px,#fff 0) 0 0/14px 10px repeat-x,
+    linear-gradient(45deg,transparent 6px,#fff 0) 0 0/14px 10px repeat-x}
+.total-lbl{margin:0;font-size:.85rem;font-weight:500;color:#6B7280}
+.total{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.025em;
+  line-height:1;font-size:clamp(1.9rem,7.2vw,2.9rem);margin:.35rem 0 0;word-break:break-word}
+.btn-ghost{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;
+  border:1px solid #DDE1E7;background:#fff;padding:.45rem .8rem;font-size:.78rem;
+  font-weight:700;color:var(--muted);font-family:inherit;transition:background .15s,transform .12s}
+.btn-ghost:hover{background:#F7F8FA}
+.btn-ghost:active{transform:scale(.96)}
+.btn-ghost svg{width:14px;height:14px}
+
+/* ---------- linhas ---------- */
+.rows{margin-top:1.6rem}
+.tg{display:flex;align-items:center;gap:.5rem;margin:1.15rem 0 .35rem;
+  font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:.97rem}
+.tg:first-child{margin-top:0}
+.tg i{width:.45rem;height:.45rem;border-radius:99px;background:var(--b);flex:none}
+.tr{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;
+  padding:.28rem 0;font-size:.94rem}
+.tr .k{color:var(--muted)}
+.tr .v{text-align:right;font-weight:500;white-space:nowrap}
+.tr.s{margin-top:.45rem;padding:.55rem .75rem;border-radius:.75rem;
+  background:var(--soft);font-weight:700}
+.tr.s .k{color:var(--ink);font-weight:700}
+.sub{display:block;font-size:.72rem;font-weight:400;color:var(--faint)}
+
+/* ---------- resumo ---------- */
+.sgrid{display:grid;gap:1rem;margin-top:1.5rem;padding-top:1.25rem;
+  border-top:1px dashed #D7DBE2}
+@media(min-width:640px){.sgrid{grid-template-columns:1fr 1fr}}
+.sgrid p{margin:0}
+.sgrid .k{font-size:.85rem;color:#6B7280}
+.sgrid .v{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.2rem;margin-top:.15rem}
+.maxline{margin:1.1rem 0 0;font-size:.85rem;color:#5A6270;line-height:1.5}
+.note{margin:1.9rem 0 0;font-size:.76rem;line-height:1.6;color:var(--faint);max-width:38rem}
+
+/* ---------- pill / barra ---------- */
+.pill{display:inline-flex;align-items:center;gap:.4rem;margin-top:.9rem;border-radius:99px;
+  padding:.4rem .85rem;font-size:.84rem;font-weight:600}
+.p-ok{background:rgba(14,203,129,.12);color:#0A8C5A}
+.p-bad{background:rgba(229,26,46,.1);color:#C7384B}
+.p-n{background:rgba(30,35,41,.06);color:#474D57}
+.bar{height:.5rem;overflow:hidden;border-radius:999px;background:#E5E8ED}
+.bar>i{display:block;height:100%;border-radius:999px;width:0;
+  transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+/* ---------- rodapé / toast ---------- */
+.foot{padding:0 1rem 1.5rem;text-align:center;font-size:.7rem;color:#98A0AB}
+#toast{pointer-events:none}
+
+/* ---------- animação ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .pop{animation:pop .3s ease-out}
+  @keyframes pop{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo fd" aria-hidden="true">K</div>
+    <div class="min-w-0">
+      <p class="fd brand-name">Kambio</p>
+      <p id="tag" class="tagline truncate"></p>
+    </div>
+    <button id="installBtn" type="button" class="btn-install ml-auto" aria-label="Instalar a aplicação Kambio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span>Instalar</span>
+    </button>
+  </div>
+</header>
+
+<main class="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6">
+  <div class="max-w-sm">
+    <div class="seg" role="group" aria-label="Escolher plataforma">
+      <button id="tabBinance" type="button" data-m="binance" aria-pressed="true">Binance</button>
+      <button id="tabRedot" type="button" data-m="redot" aria-pressed="false">RedotPay</button>
+    </div>
+  </div>
+
+  <div class="mt-6 max-w-2xl">
+    <p class="eyebrow">Calculadora de custos</p>
+    <h1 id="h1" class="h1"></h1>
+    <p id="desc" class="desc"></p>
+  </div>
+
+  <div class="mt-7 grid items-start gap-6 lg:grid-cols-5 lg:gap-8">
+    <!-- coluna de dados -->
+    <section class="space-y-4 lg:col-span-2" aria-label="Dados">
+      <div class="card p-5 sm:p-6">
+        <div class="space-y-5">
+          <div>
+            <label for="usd" id="usdLbl" class="lbl"></label>
+            <div class="field">
+              <input id="usd" type="text" inputmode="decimal" enterkeyhint="done" value="15" autocomplete="off">
+              <span id="usdSuf" class="suf"></span>
+            </div>
+            <div class="chips" role="group" aria-label="Valores rápidos">
+              <button type="button" class="chip" data-usd="5">5</button>
+              <button type="button" class="chip" data-usd="10">10</button>
+              <button type="button" class="chip" data-usd="15">15</button>
+              <button type="button" class="chip" data-usd="25">25</button>
+              <button type="button" class="chip" data-usd="50">50</button>
+              <button type="button" class="chip" data-usd="100">100</button>
+              <button type="button" class="chip" data-usd="250">250</button>
+            </div>
+          </div>
+          <div>
+            <label for="saldo" class="lbl">Saldo da minha conta corrente</label>
+            <div class="field">
+              <input id="saldo" type="text" inputmode="decimal" placeholder="Ex.: 20000" autocomplete="off">
+              <span class="suf">KZ</span>
+            </div>
+          </div>
+          <div>
+            <label for="rate" class="lbl">Câmbio de hoje</label>
+            <div class="field">
+              <input id="rate" type="text" inputmode="decimal" value="994,56" autocomplete="off">
+              <span class="suf">KZ / USD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-5 sm:p-6">
+        <details>
+          <summary class="fees-sum">
+            <span>
+              <span class="fd fees-t">Taxas usadas no cálculo</span>
+              <span id="feeHint" class="fees-h"></span>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+
+          <div class="fees-body">
+            <div data-mode="binance" class="col-span-2">
+              <label class="fee">Binance (cartão) %<input id="bBin" class="mini" type="text" inputmode="decimal" value="3,6"></label>
+            </div>
+            <div data-mode="redot" class="col-span-2 grid grid-cols-2 gap-3">
+              <label class="fee">RedotPay A: fixa (USD)<input id="rFix" class="mini" type="text" inputmode="decimal" value="1,52"></label>
+              <label class="fee">RedotPay B: fixa (USD)<input id="rFix2" class="mini" type="text" inputmode="decimal" value="0,02"></label>
+              <label class="fee">RedotPay A: taxa %<input id="rBin" class="mini" type="text" inputmode="decimal" value="1,2"></label>
+              <label class="fee">RedotPay B: taxa %<input id="rBin2" class="mini" type="text" inputmode="decimal" value="4,4"></label>
+              <label class="fee col-span-2">1 USD = ? USDT<input id="rUsdt" class="mini" type="text" inputmode="decimal" value="0,992026"></label>
+            </div>
+            <label class="fee">Carregamento BAI %<input id="fLoad" class="mini" type="text" inputmode="decimal" value="2"></label>
+            <label class="fee">Comissão pagamento %<input id="fComm" class="mini" type="text" inputmode="decimal" value="3"></label>
+            <label class="fee">Comissão cambial %<input id="fFx" class="mini" type="text" inputmode="decimal" value="6"></label>
+            <label class="fee">IVA sobre comissões %<input id="fIva" class="mini" type="text" inputmode="decimal" value="14"></label>
+          </div>
+
+          <button id="reset" type="button" class="btn-reset">Repor taxas originais</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- coluna de resultado -->
+    <section class="lg:col-span-3" aria-label="Resultado">
+      <div class="card ticket">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="total-lbl">Tens de ter na conta corrente</p>
+            <p id="total" class="total">—</p>
+          </div>
+          <button id="copyBtn" type="button" class="btn-ghost shrink-0" aria-label="Copiar resumo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+
+        <p id="status" class="pill p-n" role="status" aria-live="polite" hidden></p>
+
+        <div id="barWrap" class="mt-4" hidden>
+          <div class="bar"><i id="bar"></i></div>
+        </div>
+
+        <div id="rows" class="rows"></div>
+
+        <div class="sgrid">
+          <div><p class="k">Custo extra total</p><p id="extra" class="v">—</p></div>
+          <div><p id="effLbl" class="k"></p><p id="eff" class="v">—</p></div>
+        </div>
+
+        <p id="max" class="maxline"></p>
+      </div>
+      <p id="note" class="note"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">Kambio · calculadora independente, sem ligação oficial ao BAI, à Binance ou à RedotPay.</footer>
+
+<div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed bottom-6 left-1/2 z-50 max-w-[90vw] -translate-x-1/2 translate-y-2 rounded-full bg-[#1E2329] px-4 py-2.5 text-center text-sm font-semibold text-white opacity-0 shadow-xl transition-all duration-300"></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nfIn=new Intl.NumberFormat('pt-PT',{maximumFractionDigits:6});
+const kz=v=>nf.format(v)+' kz';
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+
+/* Leitura tolerante: "1.234,56", "1234.56", "1.234" (milhar) e "15," */
+function parse(raw){
+  let s=String(raw).replace(/[\s\u00A0\u202F]/g,'');
+  if(!s)return NaN;
+  if(s.includes(',')){s=s.replace(/\./g,'').replace(',','.');}
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)){s=s.replace(/\./g,'');}
+  const n=Number(s);
+  return Number.isFinite(n)&&n>=0?n:NaN;
+}
+const num=id=>parse($(id).value);
+
+const M={
+  binance:{b:'#F0B90B',on:'#1E2329',soft:'rgba(240,185,11,.14)',acc:'#8B6914',unit:'USD',
+    tag:'Kamba → Binance',
+    h1:'Quanto preciso na conta para comprar USD na Binance com o Kamba?',
+    desc:'Diz-nos o teu saldo e quantos dólares queres receber. Calculamos as taxas da Binance e do BAI, passo a passo.',
+    lbl:'Dólares que quero receber na Binance',
+    hint:'Abre para ajustar as taxas da Binance e do BAI',
+    eff:'Cada dólar custa-te',plat:'Binance',
+    note:'Estimativa com base nas taxas indicadas pelo BAI e pela Binance. Confirma o câmbio aplicado no momento do pagamento e deixa uma pequena margem de segurança.'},
+  redot:{b:'#E51A2E',on:'#FFFFFF',soft:'#FFF1F2',acc:'#E51A2E',unit:'USDT',
+    tag:'Kz → RedotPay',
+    h1:'Quanto preciso na conta para comprar USDT na RedotPay com o Kamba?',
+    desc:'Diz-nos o teu saldo e quantos USDT queres receber. Calculamos as taxas da RedotPay e do BAI, passo a passo.',
+    lbl:'USDT que quero receber na RedotPay',
+    hint:'Abre para ajustar as taxas da RedotPay e do BAI',
+    eff:'Cada USDT custa-te',plat:'RedotPay',
+    note:'Estimativa com base nas taxas do BAI e na taxa da RedotPay calculada a partir de 11 simulações na app (a taxa é a maior entre dois cálculos, A e B). Confirma sempre o valor final antes de pagar e o câmbio aplicado no momento do pagamento.'}
+};
+const defaults={bBin:'3,6',rFix:'1,52',rBin:'1,2',rFix2:'0,02',rBin2:'4,4',rUsdt:'0,992026',fLoad:'2',fComm:'3',fFx:'6',fIva:'14'};
+let mode='binance',last=null;
+try{if(localStorage.getItem('kambio-mode')==='redot')mode='redot'}catch(e){}
+
+/* ---- parte comum: pagamento com cartão + carregamento BAI ---- */
+function bank(gross,rate,p){
+  const purchase=r2(gross*rate),comm=r2(purchase*p.comm),fx=r2(purchase*p.fx),ivaPay=r2((comm+fx)*p.iva);
+  const card=r2(purchase+comm+fx+ivaPay),loadFee=r2(card*p.load),ivaLoad=r2(loadFee*p.iva);
+  return{purchase,comm,fx,ivaPay,card,loadFee,ivaLoad,total:r2(card+loadFee+ivaLoad)};
+}
+function calcBinance(usd,rate,p){
+  let gross=Math.ceil(usd/(1-p.bin)*100)/100,g=0;
+  while(r2(gross-r2(gross*p.bin))<usd-1e-9&&g++<200)gross=r2(gross+.01);
+  const binFee=r2(gross*p.bin);
+  return Object.assign({gross,binFee,received:r2(gross-binFee)},bank(gross,rate,p));
+}
+function calcRedot(usd,rate,p){
+  const feeA=g=>p.fix+g*p.bin,feeB=g=>p.fix2+g*p.bin2,fee=g=>r2(Math.max(feeA(g),feeB(g)));
+  const recv=g=>Math.round((g-fee(g))*p.usdt*1e6)/1e6;
+  const n=usd/p.usdt;
+  let gross=Math.ceil(Math.max((n+p.fix)/(1-p.bin),(n+p.fix2)/(1-p.bin2))*100)/100,g=0;
+  while(recv(gross)<usd-1e-9&&g++<200000)gross=r2(gross+.01);
+  return Object.assign({gross,binFee:fee(gross),received:recv(gross),minApplied:feeA(gross)>=feeB(gross)},bank(gross,rate,p));
+}
+
+/* ---- construção das linhas ---- */
+const row=(l,v,o={})=>`<div class="tr${o.s?' s':''}"><span class="k">${l}${o.sub?`<span class="sub">${o.sub}</span>`:''}</span><span class="v">${v}</span></div>`;
+const grp=t=>`<div class="tg"><i></i>${t}</div>`;
+function setStatus(t,tone){
+  const el=$('status');
+  if(!t){el.hidden=true;return}
+  el.hidden=false;el.textContent=t;
+  el.className='pill '+(tone==='ok'?'p-ok':tone==='bad'?'p-bad':'p-n');
+}
+
+function render(){
+  const m=M[mode],u=m.unit,usd=num('usd'),rate=num('rate'),saldo=num('saldo');
+  const p={load:num('fLoad')/100,comm:num('fComm')/100,fx:num('fFx')/100,iva:num('fIva')/100};
+  let ok=[p.load,p.comm,p.fx,p.iva].every(v=>Number.isFinite(v)&&v>=0);
+
+  if(mode==='binance'){
+    p.bin=num('bBin')/100;
+    ok=ok&&Number.isFinite(p.bin)&&p.bin<1;
+  }else{
+    Object.assign(p,{bin:num('rBin')/100,bin2:num('rBin2')/100,usdt:num('rUsdt'),
+      fix:num('rFix'),fix2:num('rFix2')});
+    ok=ok&&p.usdt>0
+      &&[p.bin,p.bin2].every(v=>Number.isFinite(v)&&v>=0&&v<1)
+      &&[p.fix,p.fix2].every(v=>Number.isFinite(v)&&v>=0);
+  }
+
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.usd)===usd)));
+
+  let bad='';
+  if(!(usd>0))bad='Escreve quantos '+(u==='USD'?'dólares':'USDT')+' queres receber.';
+  else if(!(rate>0))bad='Indica o câmbio de hoje (kz por dólar).';
+  else if(!ok)bad='Confirma as taxas: usa apenas números válidos (taxas % abaixo de 100).';
+
+  if(bad){
+    last=null;
+    $('total').textContent='—';
+    setStatus(bad,'n');
+    $('rows').innerHTML='';
+    $('extra').textContent='—';
+    $('eff').textContent='—';
+    $('max').textContent='';
+    $('barWrap').hidden=true;
+    return;
+  }
+
+  const c=mode==='binance'?calcBinance(usd,rate,p):calcRedot(usd,rate,p);
+  const base=usd*rate,extra=r2(c.total-base),per=c.total/usd;
+  last={usd,rate,c,extra,per};
+
+  const t=$('total');
+  t.textContent=kz(c.total);
+  t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+
+  if(Number.isFinite(saldo)){
+    const d=saldo-c.total;
+    setStatus(d>=0?`O teu saldo chega. Sobram ${kz(d)}.`:`O teu saldo não chega. Faltam ${kz(-d)}.`,d>=0?'ok':'bad');
+    const bar=$('bar');
+    bar.style.width=Math.min(100,saldo/c.total*100).toFixed(1)+'%';
+    bar.style.background=d>=0?'#0ECB81':m.b;
+    $('barWrap').hidden=false;
+    $('max').textContent=`Com ${kz(saldo)} consegues receber cerca de ${nf.format(Math.floor(saldo/per*100)/100)} ${u} na ${m.plat}.`;
+  }else{
+    setStatus('Indica o teu saldo para ver se chega.','n');
+    $('barWrap').hidden=true;
+    $('max').textContent='';
+  }
+
+  let top;
+  if(mode==='binance'){
+    top=grp('1. Binance')
+      +row('Valor a pagar',nf.format(c.gross)+' USD')
+      +row('Taxa Binance ('+nf.format(p.bin*100)+'%)','− '+nf.format(c.binFee)+' USD')
+      +row('Recebes na Binance',nf.format(c.received)+' USD',{s:1});
+  }else{
+    const lab=c.minApplied
+      ?nf.format(p.fix)+' USD + '+nf.format(p.bin*100)+'%'
+      :nf.format(p.fix2)+' USD + '+nf.format(p.bin2*100)+'%';
+    top=grp('1. RedotPay')
+      +row('Valor a pagar',nf.format(c.gross)+' USD')
+      +row('Taxa RedotPay ('+lab+')','− '+nf.format(c.binFee)+' USD')
+      +row('Conversão USD → USDT','× '+nfIn.format(p.usdt))
+      +row('Recebes em USDT',nf.format(c.received)+' USDT',{s:1});
+  }
+
+  $('rows').innerHTML=top
+    +grp('2. Pagamento com o cartão')
+    +row('Compra convertida',kz(c.purchase),{sub:nf.format(c.gross)+' USD × '+nf.format(rate)})
+    +row('Comissão do banco ('+nf.format(p.comm*100)+'%)',kz(c.comm))
+    +row('Comissão cambial ('+nf.format(p.fx*100)+'%)',kz(c.fx))
+    +row('IVA ('+nf.format(p.iva*100)+'%) sobre comissões',kz(c.ivaPay))
+    +row('Saldo necessário no cartão',kz(c.card),{s:1})
+    +grp('3. Carregamento do cartão')
+    +row('Comissão de carregamento ('+nf.format(p.load*100)+'%)',kz(c.loadFee))
+    +row('IVA ('+nf.format(p.iva*100)+'%) sobre a comissão',kz(c.ivaLoad))
+    +row('Total a sair da conta corrente',kz(c.total),{s:1});
+
+  $('extra').textContent=kz(extra)+' ('+nf.format(extra/base*100)+'%)';
+  $('eff').textContent=kz(per)+' / '+u;
+}
+
+function setMode(k){
+  mode=k;
+  const m=M[k],r=document.documentElement.style;
+  r.setProperty('--b',m.b);
+  r.setProperty('--on',m.on);
+  r.setProperty('--soft',m.soft);
+  r.setProperty('--acc',m.acc);
+
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===k)));
+  document.querySelectorAll('[data-mode]').forEach(e=>{e.hidden=e.dataset.mode!==k});
+
+  $('tag').textContent=m.tag;
+  $('h1').textContent=m.h1;
+  $('desc').textContent=m.desc;
+  $('usdLbl').textContent=m.lbl;
+  $('usdSuf').textContent=m.unit;
+  $('feeHint').textContent=m.hint;
+  $('effLbl').textContent=m.eff;
+  $('note').textContent=m.note;
+  document.title='Kambio — Calculadora Kamba → '+m.plat;
+
+  try{localStorage.setItem('kambio-mode',k)}catch(e){}
+  render();
+}
+
+/* ---- toast ---- */
+let tt;
+function toast(s){
+  const e=$('toast');
+  e.textContent=s;
+  e.classList.remove('opacity-0','translate-y-2');
+  clearTimeout(tt);
+  tt=setTimeout(()=>e.classList.add('opacity-0','translate-y-2'),2600);
+}
+
+/* ---- eventos ---- */
+['usd','saldo','rate',...Object.keys(defaults)].forEach(id=>{
+  const el=$(id);
+  if(!el)return;
+  el.addEventListener('input',render);
+  el.addEventListener('blur',()=>{
+    const v=num(id);
+    if(Number.isFinite(v))el.value=nfIn.format(v);
+    render();
+  });
+});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  $('usd').value=b.dataset.usd;
+  render();
+}));
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('reset').addEventListener('click',()=>{
+  Object.entries(defaults).forEach(([id,v])=>$(id).value=v);
+  render();
+  toast('Taxas repostas.');
+});
+$('copyBtn').addEventListener('click',async()=>{
+  if(!last){toast('Ainda não há resultados para copiar.');return}
+  const m=M[mode];
+  const txt=[
+    'Kambio — '+m.plat,
+    'Receber: '+nf.format(last.c.received)+' '+m.unit,
+    'Câmbio: '+nf.format(last.rate)+' kz/USD',
+    'Total a sair da conta: '+kz(last.c.total),
+    'Custo extra: '+kz(last.extra),
+    'Cada '+m.unit+' custa: '+kz(last.per)
+  ].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Resumo copiado ✓')}
+  catch(e){toast('Não foi possível copiar.')}
+});
+
+/* ---- instalação PWA ---- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let dp=null;
+if(standalone)$('installBtn').hidden=true;
+
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+addEventListener('appinstalled',()=>{$('installBtn').hidden=true;toast('Kambio instalado ✓')});
+
+$('installBtn').addEventListener('click',async()=>{
+  if(dp){
+    dp.prompt();
+    try{await dp.userChoice}catch(e){}
+    dp=null;
+    return;
+  }
+  toast(ios
+    ?'No Safari: toca em Partilhar → “Adicionar ao ecrã principal”.'
+    :'No menu do navegador, escolhe “Instalar aplicação”.');
+});
+
+/* ---- ícone + manifest gerados em runtime ---- */
+try{
+  function makeIcon(size,maskable){
+    const c=document.createElement('canvas');
+    c.width=c.height=size;
+    const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,size,size);
+    g.addColorStop(0,'#F0B90B');
+    g.addColorStop(.52,'#EE8A0C');
+    g.addColorStop(1,'#E51A2E');
+    x.fillStyle=g;
+    x.fillRect(0,0,size,size);
+    x.fillStyle='#FFFFFF';
+    x.font='800 '+Math.round(size*(maskable?0.40:0.52))+'px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    x.textAlign='center';
+    x.textBaseline='middle';
+    x.fillText('K',size/2,size*0.53);
+    return c.toDataURL('image/png');
+  }
+
+  const i192=makeIcon(192,false);
+  const i512=makeIcon(512,false);
+  const iMask=makeIcon(512,true);
+
+  const base=location.href.split(/[?#]/)[0];
+  const scope=base.replace(/[^/]*$/,'');
+
+  const mf={
+    id:'/kambio/',
+    name:'Kambio — Binance e RedotPay',
+    short_name:'Kambio',
+    description:'Calculadora de custos em kwanzas para comprar dólares na Binance ou USDT na RedotPay com o cartão Kamba do BAI.',
+    lang:'pt-AO',
+    dir:'ltr',
+    start_url:base,
+    scope:scope,
+    display:'standalone',
+    orientation:'portrait',
+    background_color:'#FAFAFA',
+    theme_color:'#1E2329',
+    categories:['finance','utilities'],
+    icons:[
+      {src:i192,sizes:'192x192',type:'image/png',purpose:'any'},
+      {src:i512,sizes:'512x512',type:'image/png',purpose:'any'},
+      {src:iMask,sizes:'512x512',type:'image/png',purpose:'maskable'}
+    ]
+  };
+
+  const manifestURL=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+  const l=document.createElement('link');
+  l.rel='manifest';l.href=manifestURL;
+  document.head.appendChild(l);
+
+  const apple=document.createElement('link');
+  apple.rel='apple-touch-icon';apple.sizes='180x180';apple.href=i192;
+  document.head.appendChild(apple);
+
+  const fav=document.createElement('link');
+  fav.rel='icon';fav.type='image/png';fav.sizes='192x192';fav.href=i192;
+  document.head.appendChild(fav);
+}catch(e){}
+
+setMode(mode);
+})();
+</script>
+</body>
+</html>
